@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Словарь современного делового и бытового языка: Англицизмы и их аналоги</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts: Inter with Cyrillic support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Плавные переходы и аккуратный скроллбар */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .progress-bar-fill {
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Всплывающее уведомление (Toast) вместо alert() -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xl text-sm font-medium transition-all duration-300">
+    <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-message">Готово</span>
+  </div>
+
+  <!-- Модальное окно подробной карточки слова -->
+  <div id="word-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-lg w-full p-6 relative animate-[fadeIn_0.2s_ease-out]">
+      <button onclick="closeWordModal()" aria-label="Закрыть" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Верхняя навигационная панель -->
+  <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-4">
+        <!-- Логотип -->
+        <button onclick="switchTab('home')" class="flex items-center gap-3 text-left group shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+            А→Я
+          </div>
+          <div class="hidden sm:block">
+            <div class="text-sm font-bold text-slate-900 dark:text-white leading-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              Словарь англицизмов
+            </div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">
+              Проект 9А · Ольховатка, 2026
+            </div>
+          </div>
+        </button>
+
+        <!-- Кнопки справа: Избранное + Переключатель темы -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="switchTab('favorites')" id="fav-nav-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Избранные слова">
+            <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+            <span class="hidden sm:inline">Избранное</span>
+            <span id="fav-count" class="px-1.5 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 font-semibold">0</span>
+          </button>
+
+          <button onclick="toggleTheme()" id="theme-toggle" aria-label="Переключить тему" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+            <!-- Иконка солнца (для тёмной темы) -->
+            <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Иконка луны (для светлой темы) -->
+            <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Вкладки навигации (прокручиваются на мобильных без полосы) -->
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-2.5 -mt-1" aria-label="Разделы сайта">
+        <button data-tab="home" onclick="switchTab('home')" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors">
+          Главная
+        </button>
+        <button data-tab="terms" onclick="switchTab('terms')" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors">
+          1. Профессиональные термины
+        </button>
+        <button data-tab="doublets" onclick="switchTab('doublets')" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors">
+          2. Стилистические дублеты
+        </button>
+        <button data-tab="rules" onclick="switchTab('rules')" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors">
+          3. Памятка по речи
+        </button>
+        <button data-tab="quiz" onclick="switchTab('quiz')" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors">
+          Мини-тест
+        </button>
+        <button data-tab="about" onclick="switchTab('about')" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors">
+          О проекте и опрос
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Основной контент -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- ==================== РАЗДЕЛ: ГЛАВНАЯ ==================== -->
+    <section id="tab-home" class="tab-content active space-y-8">
+      <!-- Hero блок -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 text-white p-6 sm:p-10 shadow-lg">
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium mb-4">
+            <span>Исследовательский проект · 9А класс · 2026</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-4">
+            Словарь современного делового и бытового языка: Англицизмы и их аналоги
+          </h1>
+          <p class="text-blue-100 text-sm sm:text-base leading-relaxed mb-6">
+            Интерактивный справочник для школьников, педагогов и всех, кто интересуется культурой речи. Помогает быстро отличить необходимые международные термины от избыточных заимствований и подобрать точные русские синонимы.
+          </p>
+
+          <!-- Глобальная строка поиска -->
+          <div class="relative max-w-xl">
+            <svg class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+            </svg>
+            <input
+              id="global-search"
+              type="text"
+              placeholder="Найти слово (например: дедлайн, локация, браузер, ивент)..."
+              oninput="handleGlobalSearch(this.value)"
+              class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white text-slate-900 placeholder-slate-400 text-sm sm:text-base shadow-md focus:outline-none focus:ring-4 focus:ring-white/30"
+            />
+          </div>
+        </div>
+        <!-- Декоративные круги -->
+        <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+        <div class="absolute -right-10 -bottom-24 w-72 h-72 rounded-full bg-indigo-400/20 blur-3xl pointer-events-none"></div>
+      </div>
+
+      <!-- Результаты быстрого поиска на главной -->
+      <div id="global-search-results" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Результаты поиска</h2>
+          <button onclick="clearGlobalSearch()" class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">Сбросить</button>
+        </div>
+        <div id="global-search-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Счётчики базы слов -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Всего слов в базе</div>
+          <div id="stat-total" class="text-3xl font-extrabold text-slate-900 dark:text-white">0</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Актуальная лексика 2026</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/50 rounded-2xl p-5 shadow-sm">
+          <div class="text-xs font-medium text-emerald-700 dark:text-emerald-400 uppercase tracking-wider mb-1">Оправдано</div>
+          <div id="stat-justified" class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Термины без аналога</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/50 rounded-2xl p-5 shadow-sm">
+          <div class="text-xs font-medium text-amber-700 dark:text-amber-400 uppercase tracking-wider mb-1">Равноценно</div>
+          <div id="stat-equivalent" class="text-3xl font-extrabold text-amber-600 dark:text-amber-400">0</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Зависит от контекста</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/50 rounded-2xl p-5 shadow-sm">
+          <div class="text-xs font-medium text-rose-700 dark:text-rose-400 uppercase tracking-wider mb-1">Избыточно (дублеты)</div>
+          <div id="stat-redundant" class="text-3xl font-extrabold text-rose-600 dark:text-rose-400">0</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Есть точный синоним</div>
+        </div>
+      </div>
+
+      <!-- Быстрый переход к разделам -->
+      <div>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Разделы справочника</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <button onclick="switchTab('terms')" class="text-left group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-600 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold mb-3">1</div>
+            <h3 class="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">Профессиональные термины</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">IT, бизнес, спорт, быт и медиа — с фильтрами по сферам и статусу уместности.</p>
+          </button>
+
+          <button onclick="switchTab('doublets')" class="text-left group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-600 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
+            <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 flex items-center justify-center font-bold mb-3">2</div>
+            <h3 class="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">Стилистические дублеты</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">Сравнение «неудачный англицизм → точный русский синоним» с советами по речи.</p>
+          </button>
+
+          <button onclick="switchTab('rules')" class="text-left group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-600 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
+            <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 flex items-center justify-center font-bold mb-3">3</div>
+            <h3 class="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">Памятка по культуре речи</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">5 практических правил с примерами «Как лучше» и «Как не стоит».</p>
+          </button>
+
+          <button onclick="switchTab('quiz')" class="text-left group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-600 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
+            <div class="w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-400 flex items-center justify-center font-bold mb-3">?</div>
+            <h3 class="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">Мини-тест / Тренажёр</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">8 вопросов на проверку умения отличать нужные термины от дублетов.</p>
+          </button>
+
+          <button onclick="switchTab('about')" class="text-left group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-600 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all md:col-span-2 lg:col-span-2">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 flex items-center justify-center font-bold mb-3">★</div>
+            <h3 class="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">О проекте и результаты опроса</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">Цель, гипотеза, диаграммы анкетирования 30 респондентов (14–18, 19–45 и 46+ лет) и список использованных открытых интернет-источников.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Цель и гипотеза -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">Цель проекта</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Комплексно изучить процессы заимствования английских слов в современном русском языке, классифицировать их по сферам применения, выявить причины их адаптации и оценить отношение носителей языка разных поколений к этому явлению.
+          </p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">Гипотеза исследования</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Английские заимствования — естественный результат глобализации и прогресса. Большинство англицизмов в нейтральной и профессиональной речи оправдано отсутствием точных однословных русских аналогов, тогда как избыточные дублеты чаще возникают в бытовой и медийной среде.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== РАЗДЕЛ 1: ПРОФЕССИОНАЛЬНЫЕ ТЕРМИНЫ ==================== -->
+    <section id="tab-terms" class="tab-content space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Раздел 1. Профессиональные термины</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Слова из сфер IT, бизнеса, быта, спорта и медиа с пояснением значения, русского аналога и степени оправданности. Нажмите на любую карточку для подробного просмотра.
+        </p>
+      </div>
+
+      <!-- Панель фильтров и поиска -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="md:col-span-2 relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+            </svg>
+            <input
+              id="terms-search"
+              type="text"
+              oninput="renderTerms()"
+              placeholder="Живой поиск по слову, английскому оригиналу или описанию..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <select id="terms-category" onchange="renderTerms()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="all">Все сферы</option>
+            <option value="Информационные технологии">Информационные технологии</option>
+            <option value="Бизнес и экономика">Бизнес и экономика</option>
+            <option value="Быт, спорт и здоровье">Быт, спорт и здоровье</option>
+            <option value="Культура и медиа">Культура и медиа</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1">Статус:</span>
+          <button onclick="setStatusFilter('all')" data-status="all" class="status-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors">Все</button>
+          <button onclick="setStatusFilter('justified')" data-status="justified" class="status-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors">Оправдано</button>
+          <button onclick="setStatusFilter('equivalent')" data-status="equivalent" class="status-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors">Равноценно / Частично избыточно</button>
+          <button onclick="setStatusFilter('redundant')" data-status="redundant" class="status-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors">Избыточно (дублет)</button>
+          <span id="terms-count" class="ml-auto text-xs text-slate-500 dark:text-slate-400"></span>
+        </div>
+      </div>
+
+      <!-- Сетка карточек -->
+      <div id="terms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== РАЗДЕЛ 2: СТИЛИСТИЧЕСКИЕ ДУБЛЕТЫ ==================== -->
+    <section id="tab-doublets" class="tab-content space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Раздел 2. Стилистические дублеты</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Избыточные заимствования, которые имеют точные, понятные русские синонимы. Сравнивайте варианты и выбирайте более уместный для вашей речи.
+        </p>
+      </div>
+
+      <div id="doublets-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== РАЗДЕЛ 3: ПАМЯТКА ПО КУЛЬТУРЕ РЕЧИ ==================== -->
+    <section id="tab-rules" class="tab-content space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Раздел 3. Памятка по культуре речи</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Пять практических правил гармоничного и грамотного использования иноязычных слов в учёбе, деловой переписке, выступлениях и повседневном общении.
+        </p>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Правило 1 -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center shrink-0">1</div>
+            <div class="flex-1 space-y-3">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Ориентируйтесь на аудиторию и ситуацию</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400">
+                Главный критерий выбора слова — коммуникативная уместность. В разговоре с IT-специалистами термины «интерфейс» и «сервер» нормальны, а в выступлении перед широкой аудиторией лучше объясняться простыми русскими словами.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50">
+                  <div class="text-xs font-bold text-rose-700 dark:text-rose-400 mb-1">✕ Как не стоит</div>
+                  <div class="text-slate-700 dark:text-slate-300">«Мы зачекинились на локации и ждём спикера на ивент.»</div>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50">
+                  <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1">✓ Как лучше</div>
+                  <div class="text-slate-700 dark:text-slate-300">«Мы отметились на месте и ждём выступающего на мероприятие.»</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правило 2 -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center shrink-0">2</div>
+            <div class="flex-1 space-y-3">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Не заменяйте точные русские слова модными дублетами</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400">
+                Если в русском языке уже есть короткое, ясное и общепринятое слово, заменять его английским аналогом ради «современного звучания» не нужно.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50">
+                  <div class="text-xs font-bold text-rose-700 dark:text-rose-400 mb-1">✕ Как не стоит</div>
+                  <div class="text-slate-700 dark:text-slate-300">«Необходимо пролонгировать договор и внести кэш.»</div>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50">
+                  <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1">✓ Как лучше</div>
+                  <div class="text-slate-700 dark:text-slate-300">«Необходимо продлить договор и внести наличные.»</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правило 3 -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center shrink-0">3</div>
+            <div class="flex-1 space-y-3">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Используйте международные термины там, где нет однословного аналога</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400">
+                Не нужно искусственно придумывать громоздкие замены для устоявшихся понятий из науки, технологий и бизнеса. Закон экономии языковых средств здесь работает на точность.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50">
+                  <div class="text-xs font-bold text-rose-700 dark:text-rose-400 mb-1">✕ Как не стоит</div>
+                  <div class="text-slate-700 dark:text-slate-300">«Сделайте снимок экрана программы для просмотра веб-страниц.»</div>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50">
+                  <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1">✓ Как лучше</div>
+                  <div class="text-slate-700 dark:text-slate-300">«Сделайте скриншот окна браузера.»</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правило 4 -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center shrink-0">4</div>
+            <div class="flex-1 space-y-3">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Проверяйте точное значение слова и его правописание</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400">
+                Заимствования часто употребляют с ошибками (например, «шоппинг» вместо словарного «шопинг» или «дедлайн» в значении «старт»). Перед использованием в школьной работе или документе сверяйтесь со словарём.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50">
+                  <div class="text-xs font-bold text-rose-700 dark:text-rose-400 mb-1">✕ Как не стоит</div>
+                  <div class="text-slate-700 dark:text-slate-300">«Мы обсудили наш будущий митинг по проекту.» (путаница значений)</div>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50">
+                  <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1">✓ Как лучше</div>
+                  <div class="text-slate-700 dark:text-slate-300">«Мы обсудили предстоящее совещание по проекту.»</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правило 5 -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center shrink-0">5</div>
+            <div class="flex-1 space-y-3">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Не перегружайте одну фразу иностранными словами</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400">
+                Даже если каждое отдельное слово понятно, скопление англицизмов подряд делает текст тяжёлым для восприятия, особенно для людей старшего поколения.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50">
+                  <div class="text-xs font-bold text-rose-700 dark:text-rose-400 mb-1">✕ Как не стоит</div>
+                  <div class="text-slate-700 dark:text-slate-300">«Нужен срочный апдейт брифа для нового трендового контента.»</div>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50">
+                  <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1">✓ Как лучше</div>
+                  <div class="text-slate-700 dark:text-slate-300">«Нужно срочно обновить техническое задание для нового выпуска.»</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== РАЗДЕЛ: МИНИ-ТЕСТ ==================== -->
+    <section id="tab-quiz" class="tab-content space-y-6">
+      <div class="max-w-2xl mx-auto">
+        <div class="text-center mb-6">
+          <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Мини-тест / Тренажёр</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Проверьте, насколько хорошо вы отличаете оправданные термины от избыточных дублетов и знаете их русские аналоги.
+          </p>
+        </div>
+
+        <div id="quiz-container" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm">
+          <!-- Динамически заполняется JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== РАЗДЕЛ: ИЗБРАННОЕ ==================== -->
+    <section id="tab-favorites" class="tab-content space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Избранные слова</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Ваша личная подборка англицизмов. Сохраняется прямо в браузере.
+          </p>
+        </div>
+        <button onclick="clearFavorites()" id="clear-fav-btn" class="hidden px-4 py-2 rounded-xl text-sm font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50 transition-colors">
+          Очистить избранное
+        </button>
+      </div>
+      <div id="favorites-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== РАЗДЕЛ: О ПРОЕКТЕ И ОПРОС ==================== -->
+    <section id="tab-about" class="tab-content space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">О проекте и результаты опроса</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Итоги социологического анкетирования 30 респондентов (по 10 человек в каждой возрастной группе) и список открытых научных источников.
+        </p>
+      </div>
+
+      <!-- Карточка с данными об авторе -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1">Итоговый индивидуальный проект</div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">«Английские заимствования в современном русском языке»</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Автор: <span class="font-medium text-slate-900 dark:text-white">Снежко Дмитрий Павлович</span>, ученик 9А класса МБОУ Ольховатская СОШ
+          </p>
+          <p class="text-sm text-slate-600 dark:text-slate-400">
+            Руководитель: <span class="font-medium text-slate-900 dark:text-white">Пивнёва Юлия Владимировна</span>, учитель английского языка · 2026 год
+          </p>
+        </div>
+        <div class="shrink-0 px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 text-center">
+          <div class="text-2xl font-extrabold text-slate-900 dark:text-white">30</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">респондентов</div>
+        </div>
+      </div>
+
+      <!-- Диаграммы опроса -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Частота и понимание -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-5">
+          <h3 class="font-bold text-slate-900 dark:text-white">1. Частота и уровень понимания</h3>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-700 dark:text-slate-300 font-medium">Регулярно встречают англицизмы (все группы)</span>
+              <span class="font-bold text-blue-600 dark:text-blue-400">85%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="progress-bar-fill h-full bg-blue-600 rounded-full" style="width: 85%"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-700 dark:text-slate-300 font-medium">Понимание терминов (группы 14–18 и 19–45 лет)</span>
+              <span class="font-bold text-emerald-600 dark:text-emerald-400">90%+</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="progress-bar-fill h-full bg-emerald-500 rounded-full" style="width: 92%"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-700 dark:text-slate-300 font-medium">Испытывают затруднения (группа 46+ лет)</span>
+              <span class="font-bold text-amber-600 dark:text-amber-400">45%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="progress-bar-fill h-full bg-amber-500 rounded-full" style="width: 45%"></div>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Наибольшие трудности у старшего поколения вызвали бизнес-термины: «ребрендинг», «коворкинг» и «дедлайн».
+            </p>
+          </div>
+        </div>
+
+        <!-- Отношение по возрастам -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-5">
+          <h3 class="font-bold text-slate-900 dark:text-white">2. Отношение к замене русских слов</h3>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-700 dark:text-slate-300 font-medium">Молодёжь (14–18 лет): положительно / нейтрально</span>
+              <span class="font-bold text-emerald-600 dark:text-emerald-400">65%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="progress-bar-fill h-full bg-emerald-500 rounded-full" style="width: 65%"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-700 dark:text-slate-300 font-medium">Средний возраст (19–45 лет): избирательный подход</span>
+              <span class="font-bold text-amber-600 dark:text-amber-400">70%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="progress-bar-fill h-full bg-amber-500 rounded-full" style="width: 70%"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-700 dark:text-slate-300 font-medium">Старшее поколение (46+ лет): отрицательно</span>
+              <span class="font-bold text-rose-600 dark:text-rose-400">60%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="progress-bar-fill h-full bg-rose-500 rounded-full" style="width: 60%"></div>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Вывод: большинство участников всех возрастов сходятся во мнении о необходимости чувства меры и уместности.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Список использованных интернет-источников -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+        <h3 class="font-bold text-slate-900 dark:text-white mb-4">Использованные открытые интернет-источники</h3>
+        <ol class="space-y-3 text-sm text-slate-600 dark:text-slate-400 list-decimal list-inside">
+          <li>
+            Англоязычные слова в русском языке: история и пути появления // Sci-Article.ru —
+            <a href="https://sci-article.ru/stat.php?i=angloyazychnye_slova_v_russkom_yazyke:istoriya_i_puti_poyavleniya" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline break-all">Открыть источник ↗</a>
+          </li>
+          <li>
+            Процесс проникновения англоязычных терминов в русскую речь // Молодой учёный, 2021, № 17 (359) —
+            <a href="https://moluch.ru/archive/359/80281/" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline break-all">Открыть источник ↗</a>
+          </li>
+          <li>
+            Английские заимствования в русском языке (англицизмы): виды и тематические группы // EnglishDom —
+            <a href="https://www.englishdom.com/blog/anglijskie-zaimstvovannye-slova-v-russkom-yazyke/" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline break-all">Открыть источник ↗</a>
+          </li>
+          <li>
+            Англоязычные заимствования в современном русском языке: причины и классификация (Л. П. Крысин, А. И. Дьяков) // КузГТУ —
+            <a href="https://science.kuzstu.ru/wp-content/Events/Conference/RM/2020/RM20/pages/Articles/63303.pdf" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline break-all">Открыть источник ↗</a>
+          </li>
+          <li>
+            Англицизм в русском языке: способы и факторы заимствования // СибЮУ —
+            <a href="https://conf.siblu.ru/anglicizm-v-russkom-yazyke" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline break-all">Открыть источник ↗</a>
+          </li>
+          <li>
+            Словообразовательная и фонологическая адаптация заимствований // Преподаватель XXI век —
+            <a href="http://prepodavatel-xxi.ru/sites/default/files/391397.pdf" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline break-all">Открыть источник ↗</a>
+          </li>
+          <li>
+            Основные этапы адаптации иностранных слов в русском языке // КиберЛенинка —
+            <a href="https://cyberleninka.ru/article/n/osnovnye-etapy-adaptatsii-inostrannyh-slov-v-russkom-yazyke" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline break-all">Открыть источник ↗</a>
+          </li>
+          <li>
+            Дань моде или вынужденная необходимость? Оправданные и неоправданные заимствования // StudFiles —
+            <a href="https://studfile.net/preview/15773509/page:3/" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline break-all">Открыть источник ↗</a>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Подвал -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <div>© 2026 Снежко Дмитрий Павлович, 9А класс · МБОУ Ольховатская СОШ</div>
+      <div>Руководитель: Пивнёва Юлия Владимировна</div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // База слов словаря (все слова из ТЗ проекта)
+    const DICTIONARY = [
+      // --- Информационные технологии ---
+      { id: 'it-1', word: 'Интерфейс', en: 'interface', category: 'Информационные технологии', status: 'justified', meaning: 'Способ и визуальная оболочка взаимодействия пользователя с программой или устройством.', analog: 'Оболочка взаимодействия (описательно)', reason: 'Международный термин без точного однословного русского эквивалента.' },
+      { id: 'it-2', word: 'Браузер', en: 'browser', category: 'Информационные технологии', status: 'justified', meaning: 'Программа для просмотра веб-страниц и работы в сети Интернет.', analog: 'Сетевой обозреватель', reason: 'Устойчивый международный термин, короче описательного варианта.' },
+      { id: 'it-3', word: 'Сервер', en: 'server', category: 'Информационные технологии', status: 'justified', meaning: 'Специализированный компьютер или программа, обслуживающие запросы других устройств.', analog: 'Вычислительный узел (частично)', reason: 'Точный технический стандарт в сфере IT.' },
+      { id: 'it-4', word: 'Провайдер', en: 'provider', category: 'Информационные технологии', status: 'justified', meaning: 'Компания, предоставляющая доступ к интернету или сетевым услугам.', analog: 'Поставщик услуг связи', reason: 'Экономия языковых средств в профессиональной речи.' },
+      { id: 'it-5', word: 'Софт', en: 'software', category: 'Информационные технологии', status: 'equivalent', meaning: 'Совокупность программ, работающих на компьютере или смартфоне.', analog: 'Программное обеспечение (ПО)', reason: 'В официальной документации лучше использовать «ПО» или «программное обеспечение».' },
+      { id: 'it-6', word: 'Контент', en: 'content', category: 'Информационные технологии', status: 'justified', meaning: 'Любое информационное наполнение сайта, блога, канала или издания.', analog: 'Содержание, наполнение', reason: 'Объединяет текст, фото, видео и аудио в одном термине.' },
+      { id: 'it-7', word: 'Скриншот', en: 'screenshot', category: 'Информационные технологии', status: 'justified', meaning: 'Мгновенный снимок изображения на экране устройства.', analog: 'Снимок экрана', reason: 'Удобное однословное наименование базового действия.' },
+      { id: 'it-8', word: 'Аккаунт', en: 'account', category: 'Информационные технологии', status: 'justified', meaning: 'Учётная запись пользователя в сервисе или социальной сети.', analog: 'Учётная запись', reason: 'Широко закрепилось в цифровой среде наряду с «учётной записью».' },
+      { id: 'it-9', word: 'Сайт', en: 'site', category: 'Информационные технологии', status: 'justified', meaning: 'Совокупность веб-страниц, объединённых общим адресом и темой.', analog: 'Веб-ресурс', reason: 'Полностью освоенное базовое понятие интернета.' },
+      { id: 'it-10', word: 'Трафик', en: 'traffic', category: 'Информационные технологии', status: 'justified', meaning: 'Объём передаваемых данных в сети или поток посетителей на сайте.', analog: 'Поток данных / посетителей', reason: 'Точный и короткий технический термин.' },
+      { id: 'it-11', word: 'Гаджет', en: 'gadget', category: 'Информационные технологии', status: 'justified', meaning: 'Компактное электронное устройство для повседневных задач.', analog: 'Устройство, прибор', reason: 'Уточняет класс именно портативной современной электроники.' },
+      { id: 'it-12', word: 'Лайк', en: 'like', category: 'Информационные технологии', status: 'equivalent', meaning: 'Отметка одобрения публикации в социальной сети.', analog: 'Отметка «нравится», одобрение', reason: 'Уместно в соцсетях и неформальной речи.' },
+      { id: 'it-13', word: 'Репост', en: 'repost', category: 'Информационные технологии', status: 'justified', meaning: 'Повторная публикация чужой записи на своей странице.', analog: 'Перепост (также заимств.)', reason: 'Нет короткого исконно русского аналога.' },
+      { id: 'it-14', word: 'Никнейм', en: 'nickname', category: 'Информационные технологии', status: 'equivalent', meaning: 'Сетевое имя, выбранное пользователем для общения в интернете.', analog: 'Псевдоним, сетевое имя', reason: 'В официальной речи лучше использовать «псевдоним».' },
+      { id: 'it-15', word: 'Хейтер', en: 'hater', category: 'Информационные технологии', status: 'equivalent', meaning: 'Человек, который активно оставляет враждебные или злобные комментарии.', analog: 'Недоброжелатель, критик', reason: 'Уместно в контексте соцсетей; в строгом стиле лучше «недоброжелатель».' },
+
+      // --- Бизнес и экономика ---
+      { id: 'biz-1', word: 'Дедлайн', en: 'deadline', category: 'Бизнес и экономика', status: 'justified', meaning: 'Крайний, предельный срок сдачи работы или выполнения задачи.', analog: 'Крайний срок', reason: 'Компактный и общепринятый термин в управлении проектами.' },
+      { id: 'biz-2', word: 'Стартап', en: 'startup', category: 'Бизнес и экономика', status: 'justified', meaning: 'Новый коммерческий проект с инновационной идеей и быстрым ростом.', analog: 'Новое предприятие', reason: 'Передаёт специфику именно инновационного, быстрорастущего бизнеса.' },
+      { id: 'biz-3', word: 'Фриланс', en: 'freelance', category: 'Бизнес и экономика', status: 'justified', meaning: 'Удалённая работа на себя без постоянного трудового договора в штате.', analog: 'Свободный наём, внештатная работа', reason: 'Экономит языковые средства, описывая конкретный формат занятости.' },
+      { id: 'biz-4', word: 'Инвестиции', en: 'investments', category: 'Бизнес и экономика', status: 'justified', meaning: 'Долгосрочное вложение средств с целью получения прибыли или эффекта.', analog: 'Капиталовложения', reason: 'Давно закреплённый международный экономический термин.' },
+      { id: 'biz-5', word: 'Франшиза', en: 'franchise', category: 'Бизнес и экономика', status: 'justified', meaning: 'Право вести бизнес под брендом и по готовой модели другой компании.', analog: 'Коммерческая концессия', reason: 'Односложный стандарт в предпринимательстве.' },
+      { id: 'biz-6', word: 'Ребрендинг', en: 'rebranding', category: 'Бизнес и экономика', status: 'justified', meaning: 'Комплексное изменение имиджа, логотипа и позиционирования компании.', analog: 'Смена образа бренда', reason: 'Нет точного однословного русского эквивалента.' },
+      { id: 'biz-7', word: 'Инвестор', en: 'investor', category: 'Бизнес и экономика', status: 'justified', meaning: 'Лицо или организация, вкладывающие капитал в проект.', analog: 'Вкладчик', reason: 'Вкладчик чаще относится к банку, инвестор — к проектам и акциям.' },
+      { id: 'biz-8', word: 'Менеджмент', en: 'management', category: 'Бизнес и экономика', status: 'justified', meaning: 'Наука и практика эффективного управления организацией и ресурсами.', analog: 'Управление', reason: 'В научном контексте обозначает конкретную управленческую дисциплину.' },
+      { id: 'biz-9', word: 'Маркетинг', en: 'marketing', category: 'Бизнес и экономика', status: 'justified', meaning: 'Система изучения рынка, продвижения товаров и взаимодействия с клиентами.', analog: 'Рыночная стратегия (частично)', reason: 'Международный термин без точного аналога.' },
+      { id: 'biz-10', word: 'Брокер', en: 'broker', category: 'Бизнес и экономика', status: 'justified', meaning: 'Профессиональный посредник при сделках на бирже или в страховании.', analog: 'Посредник (шире)', reason: 'Уточняет тип финансового посредничества.' },
+      { id: 'biz-11', word: 'Аудитор', en: 'auditor', category: 'Бизнес и экономика', status: 'justified', meaning: 'Специалист, проводящий независимую проверку финансовой отчётности.', analog: 'Ревизор (близко)', reason: 'Юридически закреплённое название профессии.' },
+      { id: 'biz-12', word: 'Логист', en: 'logistician', category: 'Бизнес и экономика', status: 'justified', meaning: 'Специалист по планированию маршрутов, поставок и хранения товаров.', analog: 'Специалист по поставкам', reason: 'Лаконичное и официальное наименование профессии.' },
+      { id: 'biz-13', word: 'Дилер', en: 'dealer', category: 'Бизнес и экономика', status: 'justified', meaning: 'Официальный посредник, закупающий товары оптом для розничной продажи.', analog: 'Торговый посредник', reason: 'Обозначает конкретный правовой статус в торговле.' },
+
+      // --- Быт, спорт и здоровье ---
+      { id: 'life-1', word: 'Сервис', en: 'service', category: 'Быт, спорт и здоровье', status: 'justified', meaning: 'Сфера и качество обслуживания клиентов.', analog: 'Обслуживание', reason: 'Прочно вошло в русский язык и фиксируется всеми словарями.' },
+      { id: 'life-2', word: 'Комфорт', en: 'comfort', category: 'Быт, спорт и здоровье', status: 'justified', meaning: 'Состояние физического и душевного удобства, уюта.', analog: 'Удобство, уют', reason: 'Давно освоенное нейтральное слово литературного языка.' },
+      { id: 'life-3', word: 'Фитнес', en: 'fitness', category: 'Быт, спорт и здоровье', status: 'justified', meaning: 'Система оздоровительной физической культуры для поддержания формы.', analog: 'Оздоровительная гимнастика', reason: 'Обозначает современное направление тренировок.' },
+      { id: 'life-4', word: 'Кардио', en: 'cardio', category: 'Быт, спорт и здоровье', status: 'justified', meaning: 'Аэробные нагрузки, укрепляющие сердечно-сосудистую систему.', analog: 'Аэробная тренировка', reason: 'Компактный спортивный и медицинский термин.' },
+      { id: 'life-5', word: 'Сноуборд', en: 'snowboard', category: 'Быт, спорт и здоровье', status: 'justified', meaning: 'Зимний вид спорта и доска для спуска со снежных склонов.', analog: 'Нет однословного аналога', reason: 'Международное название олимпийского вида спорта.' },
+      { id: 'life-6', word: 'Скейтборд', en: 'skateboard', category: 'Быт, спорт и здоровье', status: 'justified', meaning: 'Роликовая доска для катания и выполнения трюков.', analog: 'Роликовая доска', reason: 'Устойчивое название спортивного инвентаря.' },
+      { id: 'life-7', word: 'Пилинг', en: 'peeling', category: 'Быт, спорт и здоровье', status: 'justified', meaning: 'Косметологическая процедура бережного отшелушивания кожи.', analog: 'Отшелушивание (частично)', reason: 'Профессиональный термин косметологии.' },
+      { id: 'life-8', word: 'Лифтинг', en: 'lifting', category: 'Быт, спорт и здоровье', status: 'justified', meaning: 'Процедура, направленная на подтяжку и укрепление кожи.', analog: 'Подтяжка кожи', reason: 'Устоявшийся термин индустрии красоты.' },
+      { id: 'life-9', word: 'Смузи', en: 'smoothie', category: 'Быт, спорт и здоровье', status: 'justified', meaning: 'Густой напиток из взбитых ягод, фруктов или овощей.', analog: 'Нет точного аналога', reason: 'Отличается по консистенции и технологии от сока и пюре.' },
+      { id: 'life-10', word: 'Фастфуд', en: 'fast food', category: 'Быт, спорт и здоровье', status: 'justified', meaning: 'Питание с быстрым приготовлением и подачей блюд.', analog: 'Быстрое питание', reason: 'Короткое и всем понятное обозначение формата общепита.' },
+      { id: 'life-11', word: 'Ланч', en: 'lunch', category: 'Быт, спорт и здоровье', status: 'equivalent', meaning: 'Дневной приём пищи, чаще всего в деловой обстановке (бизнес-ланч).', analog: 'Обед, деловой обед', reason: 'В бытовой речи естественнее говорить «обед».' },
+      { id: 'life-12', word: 'Тайм-менеджмент', en: 'time management', category: 'Быт, спорт и здоровье', status: 'justified', meaning: 'Методы грамотного планирования и распределения рабочего и личного времени.', analog: 'Управление временем', reason: 'Краткое обозначение целого набора практик.' },
+
+      // --- Культура и медиа ---
+      { id: 'med-1', word: 'Интервью', en: 'interview', category: 'Культура и медиа', status: 'justified', meaning: 'Журналистская беседа в формате вопросов и ответов.', analog: 'Беседа (шире)', reason: 'Давно вошедший в норму международный жанр журналистики.' },
+      { id: 'med-2', word: 'Продюсер', en: 'producer', category: 'Культура и медиа', status: 'justified', meaning: 'Специалист, организующий производство и финансирование фильма или шоу.', analog: 'Руководитель производства (описательно)', reason: 'Обозначает конкретную профессию в медиаиндустрии.' },
+      { id: 'med-3', word: 'Бестселлер', en: 'bestseller', category: 'Культура и медиа', status: 'justified', meaning: 'Книга, ставшая лидером продаж за определённый период.', analog: 'Лидер продаж (книж.)', reason: 'Ёмкий литературный и издательский термин.' },
+      { id: 'med-4', word: 'Ток-шоу', en: 'talk show', category: 'Культура и медиа', status: 'justified', meaning: 'Телевизионная или онлайн-передача в формате обсуждения с гостями.', analog: 'Дискуссионная передача', reason: 'Закрепившийся формат телевидения.' },
+      { id: 'med-5', word: 'Рейтинг', en: 'rating', category: 'Культура и медиа', status: 'justified', meaning: 'Числовой показатель популярности, качества или положения в списке.', analog: 'Оценка, место в списке', reason: 'Общеупотребительное слово в медиа, науке и спорте.' },
+      { id: 'med-6', word: 'Трейлер', en: 'trailer', category: 'Культура и медиа', status: 'justified', meaning: 'Короткий рекламный видеоролик предстоящего фильма или игры.', analog: 'Рекламный ролик фильма', reason: 'Точно обозначает жанр анонса.' },
+      { id: 'med-7', word: 'Ремейк', en: 'remake', category: 'Культура и медиа', status: 'justified', meaning: 'Новая версия ранее созданного фильма, песни или видеоигры.', analog: 'Новая версия, переработка', reason: 'Компактный термин кино и музыки.' },
+      { id: 'med-8', word: 'Постер', en: 'poster', category: 'Культура и медиа', status: 'equivalent', meaning: 'Печатный или цифровой плакат, рекламирующий фильм, концерт или событие.', analog: 'Плакат, афиша', reason: 'Слова «плакат» и «афиша» часто точнее и привычнее.' },
+      { id: 'med-9', word: 'Релиз', en: 'release', category: 'Культура и медиа', status: 'equivalent', meaning: 'Официальный выпуск нового продукта, альбома, фильма или новости.', analog: 'Выпуск, выход, сообщение', reason: 'Уместен в профессиональной среде, в быту лучше «выпуск».' },
+    ];
+
+    // Раздел 2: Стилистические дублеты (избыточные заимствования)
+    const DOUBLETS = [
+      { id: 'dup-1', word: 'Локация', en: 'location', analog: 'Место, площадка, размещение', tip: 'В официальной и повседневной речи почти всегда лучше сказать «место» или «площадка».' },
+      { id: 'dup-2', word: 'Спикер', en: 'speaker', analog: 'Выступающий, докладчик, оратор', tip: 'Уместно лишь в отношении председателя парламента; на школьном докладе лучше «выступающий».' },
+      { id: 'dup-3', word: 'Ивент', en: 'event', analog: 'Мероприятие, событие, праздник', tip: 'Избыточный дублет. Слово «мероприятие» звучит понятнее для любой аудитории.' },
+      { id: 'dup-4', word: 'Пролонгировать', en: 'prolong', analog: 'Продлить, отсрочить', tip: 'Канцелярский и избыточный вариант. В обычной речи и письмах лучше «продлить».' },
+      { id: 'dup-5', word: 'Кэш', en: 'cash', analog: 'Наличные деньги', tip: 'Избегайте путаницы с компьютерным «кэшем» (cache) — для оплаты говорите «наличные».' },
+      { id: 'dup-6', word: 'Лузер', en: 'loser', analog: 'Неудачник', tip: 'Жаргонный дублет, неуместный в деловом и учебном стиле.' },
+      { id: 'dup-7', word: 'Тренд', en: 'trend', analog: 'Тенденция, направление', tip: 'Допустимо в моде и соцсетях, но в аналитике и эссе лучше «тенденция».' },
+      { id: 'dup-8', word: 'Митинг (в бизнесе)', en: 'meeting', analog: 'Совещание, встреча, планёрка', tip: 'В русском языке «митинг» означает массовое собрание, поэтому в офисе это ошибка стиля.' },
+      { id: 'dup-9', word: 'Оффер', en: 'offer', analog: 'Предложение о работе', tip: 'Корпоративный сленг; в официальных документах правильно писать «предложение о работе».' },
+      { id: 'dup-10', word: 'Шоппинг', en: 'shopping', analog: 'Покупки, поход по магазинам', tip: 'Если используете — по словарю пишется с одной «п» (шопинг), но лучше «покупки».' },
+      { id: 'dup-11', word: 'Бриф', en: 'brief', analog: 'Краткое задание, инструктаж', tip: 'В учебных проектах понятнее формулировка «техническое задание» или «инструктаж».' },
+    ];
+
+    // Вопросы для мини-теста
+    const QUIZ_QUESTIONS = [
+      {
+        word: 'Локация',
+        question: 'Какой вариант оценки подходит для слова «локация»?',
+        options: [
+          'Оправданный термин без аналога',
+          'Избыточный дублет (лучше: место, площадка)',
+          'Уникальный IT-термин'
+        ],
+        correct: 1,
+        explanation: 'У слова «локация» есть точные и понятные русские синонимы: «место», «площадка», «размещение».'
+      },
+      {
+        word: 'Интерфейс',
+        question: 'Как классифицируется слово «интерфейс»?',
+        options: [
+          'Избыточный дублет, засоряющий речь',
+          'Оправданное заимствование (международный термин)',
+          'Устаревшее слово XIX века'
+        ],
+        correct: 1,
+        explanation: 'В русском языке нет точного однословного аналога для этого IT-понятия.'
+      },
+      {
+        word: 'Пролонгировать',
+        question: 'Какой русский аналог точнее всего заменит «пролонгировать»?',
+        options: [
+          'Отменить',
+          'Продлить',
+          'Подписать'
+        ],
+        correct: 1,
+        explanation: '«Пролонгировать договор» — это избыточный канцеляризм, проще и правильнее сказать «продлить договор».'
+      },
+      {
+        word: 'Браузер',
+        question: 'Почему слово «браузер» считается оправданным заимствованием?',
+        options: [
+          'Оно звучит модно и современно',
+          'Это международный термин, заменяющий длинное описание',
+          'У него нет гласных подряд'
+        ],
+        correct: 1,
+        explanation: 'Слово «браузер» лаконичнее, чем «программа для просмотра веб-страниц».'
+      },
+      {
+        word: 'Спикер',
+        question: 'Какое русское слово лучше выбрать вместо «спикер» на школьной конференции?',
+        options: [
+          'Слушатель',
+          'Выступающий / докладчик',
+          'Зритель'
+        ],
+        correct: 1,
+        explanation: 'В учебной и публичной речи точнее и естественнее звучат слова «докладчик» или «выступающий».'
+      },
+      {
+        word: 'Ивент',
+        question: 'К какой группе относится слово «ивент»?',
+        options: [
+          'Оправданный медицинский термин',
+          'Избыточный дублет (аналог: мероприятие)',
+          'Неизменяемое заимствование из спорта'
+        ],
+        correct: 1,
+        explanation: 'Слово «ивент» полностью дублирует общепонятное русское слово «мероприятие».'
+      },
+      {
+        word: 'Дедлайн',
+        question: 'Что означает слово «дедлайн»?',
+        options: [
+          'Начало нового проекта',
+          'Крайний срок выполнения задачи',
+          'Список участников команды'
+        ],
+        correct: 1,
+        explanation: '«Дедлайн» (deadline) обозначает предельный, крайний срок сдачи работы.'
+      },
+      {
+        word: 'Митинг (в офисе)',
+        question: 'Почему слово «митинг» в значении «рабочая встреча» неудачно в русском языке?',
+        options: [
+          'Оно слишком длинное',
+          'В русском языке оно уже означает массовое политическое собрание',
+          'Его нельзя склонять по падежам'
+        ],
+        correct: 1,
+        explanation: 'Чтобы избежать путаницы значений, в деловой речи лучше использовать слова «совещание» или «встреча».'
+      }
+    ];
+
+    // Состояние приложения
+    let currentTab = 'home';
+    let currentStatusFilter = 'all';
+    let favorites = JSON.parse(localStorage.getItem('anglicisms_favs') || '[]');
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    // Вспомогательная функция: стиль бейджа статуса
+    function getStatusBadge(status) {
+      if (status === 'justified') {
+        return { text: 'Оправдано', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' };
+      }
+      if (status === 'equivalent') {
+        return { text: 'Равноценно', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800' };
+      }
+      return { text: 'Избыточно (дублет)', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300 border-rose-200 dark:border-rose-800' };
+    }
+
+    // Объединённый список всех слов для глобального поиска и избранного
+    function getAllItems() {
+      const doubletItems = DOUBLETS.map(d => ({
+        id: d.id,
+        word: d.word,
+        en: d.en,
+        category: 'Стилистические дублеты',
+        status: 'redundant',
+        meaning: d.tip,
+        analog: d.analog,
+        reason: 'Избыточное заимствование: имеется точный русский синоним.'
+      }));
+      return [...DICTIONARY, ...doubletItems];
+    }
+
+    // Переключение вкладок
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+        } else {
+          btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+        }
+      });
+
+      if (tabName === 'favorites') renderFavorites();
+      if (tabName === 'quiz') renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Переключение темы (светлая / тёмная)
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('anglicisms_theme', isDark ? 'dark' : 'light');
+    }
+
+    // Toast-уведомление
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    // Копирование в буфер обмена (через execCommand для совместимости с iFrame)
+    function copyWordText(event, id) {
+      event.stopPropagation();
+      const item = getAllItems().find(x => x.id === id);
+      if (!item) return;
+      const text = `${item.word} (${item.en}) — ${item.meaning} Русский аналог: ${item.analog}.`;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Скопировано: «${item.word}»`);
+      } catch (err) {
+        showToast('Не удалось скопировать текст');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Избранное
+    function toggleFavorite(event, id) {
+      event.stopPropagation();
+      const idx = favorites.indexOf(id);
+      if (idx === -1) {
+        favorites.push(id);
+        showToast('Добавлено в избранное');
+      } else {
+        favorites.splice(idx, 1);
+        showToast('Удалено из избранного');
+      }
+      localStorage.setItem('anglicisms_favs', JSON.stringify(favorites));
+      updateFavCount();
+      renderTerms();
+      renderDoublets();
+      if (currentTab === 'favorites') renderFavorites();
+      if (document.getElementById('global-search').value.trim()) {
+        handleGlobalSearch(document.getElementById('global-search').value);
+      }
+    }
+
+    function clearFavorites() {
+      favorites = [];
+      localStorage.setItem('anglicisms_favs', JSON.stringify(favorites));
+      updateFavCount();
+      renderFavorites();
+      renderTerms();
+      renderDoublets();
+      showToast('Список избранного очищен');
+    }
+
+    function updateFavCount() {
+      document.getElementById('fav-count').textContent = favorites.length;
+    }
+
+    // Карточка слова (универсальный рендер)
+    function createWordCardHTML(item) {
+      const badge = getStatusBadge(item.status);
+      const isFav = favorites.includes(item.id);
+      return `
+        <article onclick="openWordModal('${item.id}')" class="cursor-pointer group flex flex-col justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-600 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">${item.word}</h3>
+                <div class="text-xs text-slate-400 font-medium">${item.en}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border shrink-0 ${badge.cls}">${badge.text}</span>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 mb-3">${item.meaning}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div class="text-xs text-slate-500 dark:text-slate-400 truncate">
+              <span class="font-medium text-slate-700 dark:text-slate-300">Аналог:</span> ${item.analog}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="copyWordText(event, '${item.id}')" title="Скопировать" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              </button>
+              <button onclick="toggleFavorite(event, '${item.id}')" title="В избранное" class="p-1.5 rounded-lg transition-colors ${isFav ? 'text-amber-500 bg-amber-50 dark:bg-amber-900/30' : 'text-slate-400 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-900/20'}">
+                <svg class="w-4 h-4" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // Модальное окно
+    function openWordModal(id) {
+      const item = getAllItems().find(x => x.id === id);
+      if (!item) return;
+      const badge = getStatusBadge(item.status);
+      const isFav = favorites.includes(item.id);
+      document.getElementById('modal-body').innerHTML = `
+        <div class="space-y-4">
+          <div class="pr-8">
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold border mb-2 ${badge.cls}">${badge.text}</span>
+            <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white">${item.word}</h3>
+            <div class="text-sm text-slate-500 dark:text-slate-400">Английский оригинал: <span class="font-medium text-slate-700 dark:text-slate-300">${item.en}</span> · Сфера: ${item.category}</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 space-y-2.5 text-sm">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Значение / Контекст</div>
+              <div class="text-slate-800 dark:text-slate-200">${item.meaning}</div>
+            </div>
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Русский аналог или описание</div>
+              <div class="font-semibold text-blue-700 dark:text-blue-400">${item.analog}</div>
+            </div>
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Обоснование</div>
+              <div class="text-slate-700 dark:text-slate-300">${item.reason}</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button onclick="copyWordText(event, '${item.id}')" class="flex-1 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors">
+              Скопировать карточку
+            </button>
+            <button onclick="toggleFavorite(event, '${item.id}'); openWordModal('${item.id}')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition-colors">
+              ${isFav ? '★ В избранном' : '☆ В избранное'}
+            </button>
+          </div>
+        </div>
+      `;
+      const modal = document.getElementById('word-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeWordModal() {
+      const modal = document.getElementById('word-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('word-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'word-modal') closeWordModal();
+    });
+
+    // Фильтр статуса в Разделе 1
+    function setStatusFilter(status) {
+      currentStatusFilter = status;
+      document.querySelectorAll('.status-filter-btn').forEach(btn => {
+        if (btn.dataset.status === status) {
+          btn.classList.add('bg-slate-900', 'text-white', 'dark:bg-white', 'dark:text-slate-900');
+          btn.classList.remove('bg-slate-100', 'text-slate-600', 'dark:bg-slate-800', 'dark:text-slate-300');
+        } else {
+          btn.classList.remove('bg-slate-900', 'text-white', 'dark:bg-white', 'dark:text-slate-900');
+          btn.classList.add('bg-slate-100', 'text-slate-600', 'dark:bg-slate-800', 'dark:text-slate-300');
+        }
+      });
+      renderTerms();
+    }
+
+    // Рендер Раздела 1
+    function renderTerms() {
+      const q = (document.getElementById('terms-search').value || '').trim().toLowerCase();
+      const cat = document.getElementById('terms-category').value;
+      const source = currentStatusFilter === 'redundant' ? getAllItems() : DICTIONARY;
+
+      const filtered = source.filter(item => {
+        const matchCat = cat === 'all' || item.category === cat;
+        const matchStatus = currentStatusFilter === 'all' || item.status === currentStatusFilter;
+        const matchQuery = !q || item.word.toLowerCase().includes(q) || item.en.toLowerCase().includes(q) || item.meaning.toLowerCase().includes(q) || item.analog.toLowerCase().includes(q);
+        return matchCat && matchStatus && matchQuery;
+      });
+
+      document.getElementById('terms-count').textContent = `Найдено: ${filtered.length}`;
+      const grid = document.getElementById('terms-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-slate-500">Ничего не найдено. Попробуйте изменить фильтры или запрос.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(createWordCardHTML).join('');
+    }
+
+    // Рендер Раздела 2 (дублеты)
+    function renderDoublets() {
+      const grid = document.getElementById('doublets-grid');
+      grid.innerHTML = DOUBLETS.map(d => {
+        const isFav = favorites.includes(d.id);
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 text-sm sm:text-base font-bold">
+                <span class="px-3 py-1 rounded-xl bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">${d.word} <span class="font-normal opacity-75">(${d.en})</span></span>
+                <span class="text-slate-400">→</span>
+                <span class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">${d.analog}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="copyWordText(event, '${d.id}')" title="Скопировать" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                </button>
+                <button onclick="toggleFavorite(event, '${d.id}')" title="В избранное" class="p-1.5 rounded-lg transition-colors ${isFav ? 'text-amber-500 bg-amber-50 dark:bg-amber-900/30' : 'text-slate-400 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-900/20'}">
+                  <svg class="w-4 h-4" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400">${d.tip}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Глобальный поиск на главной
+    function handleGlobalSearch(query) {
+      const q = (query || '').trim().toLowerCase();
+      const wrap = document.getElementById('global-search-results');
+      const grid = document.getElementById('global-search-grid');
+      if (!q) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      const found = getAllItems().filter(item =>
+        item.word.toLowerCase().includes(q) ||
+        item.en.toLowerCase().includes(q) ||
+        item.meaning.toLowerCase().includes(q) ||
+        item.analog.toLowerCase().includes(q)
+      );
+      wrap.classList.remove('hidden');
+      if (found.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-slate-500 text-sm">По запросу «${query}» ничего не найдено.</div>`;
+        return;
+      }
+      grid.innerHTML = found.map(createWordCardHTML).join('');
+    }
+
+    function clearGlobalSearch() {
+      document.getElementById('global-search').value = '';
+      document.getElementById('global-search-results').classList.add('hidden');
+    }
+
+    // Рендер Избранного
+    function renderFavorites() {
+      const grid = document.getElementById('favorites-grid');
+      const clearBtn = document.getElementById('clear-fav-btn');
+      const items = getAllItems().filter(x => favorites.includes(x.id));
+      if (items.length === 0) {
+        clearBtn.classList.add('hidden');
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-slate-500 text-sm">В избранном пока пусто. Нажмите на звёздочку у любого слова, чтобы сохранить его сюда.</div>`;
+        return;
+      }
+      clearBtn.classList.remove('hidden');
+      grid.innerHTML = items.map(createWordCardHTML).join('');
+    }
+
+    // Рендер Мини-теста
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (quizIndex >= QUIZ_QUESTIONS.length) {
+        const percent = Math.round((quizScore / QUIZ_QUESTIONS.length) * 100);
+        container.innerHTML = `
+          <div class="text-center space-y-5 py-4">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-2xl font-extrabold">
+              ${percent}%
+            </div>
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Тест завершён!</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                Ваш результат: <span class="font-bold text-slate-900 dark:text-white">${quizScore} из ${QUIZ_QUESTIONS.length}</span> правильных ответов.
+              </p>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+              ${percent >= 80 ? 'Отличный результат! Вы прекрасно различаете необходимые термины и избыточные дублеты.' : 'Хорошая попытка! Загляните в разделы «Термины» и «Стилистические дублеты» и попробуйте ещё раз.'}
+            </p>
+            <button onclick="restartQuiz()" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors">
+              Пройти тест заново
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const q = QUIZ_QUESTIONS[quizIndex];
+      const progress = Math.round((quizIndex / QUIZ_QUESTIONS.length) * 100);
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span>Вопрос ${quizIndex + 1} из ${QUIZ_QUESTIONS.length}</span>
+            <span>Счёт: ${quizScore}</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: ${progress}%"></div>
+          </div>
+          <div>
+            <div class="inline-block px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-bold mb-2">Слово: ${q.word}</div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">${q.question}</h3>
+          </div>
+          <div id="quiz-options" class="space-y-2.5">
+            ${q.options.map((opt, idx) => `
+              <button onclick="selectQuizOption(${idx})" data-opt="${idx}" class="quiz-opt w-full text-left px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-950/30 text-sm font-medium transition-all">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="quiz-feedback" class="hidden p-4 rounded-xl text-sm"></div>
+          <div id="quiz-next-wrap" class="hidden text-right">
+            <button onclick="nextQuizQuestion()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors">
+              ${quizIndex === QUIZ_QUESTIONS.length - 1 ? 'Показать результат' : 'Следующий вопрос →'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectQuizOption(idx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const q = QUIZ_QUESTIONS[quizIndex];
+      const isCorrect = idx === q.correct;
+      if (isCorrect) quizScore++;
+
+      document.querySelectorAll('.quiz-opt').forEach((btn, i) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:border-blue-500', 'hover:bg-blue-50/50', 'dark:hover:bg-blue-950/30');
+        if (i === q.correct) {
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900', 'dark:bg-emerald-950/40', 'dark:text-emerald-300');
+        } else if (i === idx && !isCorrect) {
+          btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900', 'dark:bg-rose-950/40', 'dark:text-rose-300');
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+      fb.className = `p-4 rounded-xl text-sm ${isCorrect ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900/50' : 'bg-rose-50 text-rose-800 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900/50'}`;
+      fb.innerHTML = `<span class="font-bold">${isCorrect ? 'Верно!' : 'Неверно.'}</span> ${q.explanation}`;
+
+      document.getElementById('quiz-next-wrap').classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      quizIndex++;
+      quizAnswered = false;
+      renderQuiz();
+    }
+
+    function restartQuiz() {
+      quizIndex = 0;
+      quizScore = 0;
+      quizAnswered = false;
+      renderQuiz();
+    }
+
+    // Инициализация статистики и интерфейса
+    function initStats() {
+      const all = getAllItems();
+      document.getElementById('stat-total').textContent = all.length;
+      document.getElementById('stat-justified').textContent = all.filter(x => x.status === 'justified').length;
+      document.getElementById('stat-equivalent').textContent = all.filter(x => x.status === 'equivalent').length;
+      document.getElementById('stat-redundant').textContent = all.filter(x => x.status === 'redundant').length;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Применяем сохранённую тему
+      if (localStorage.getItem('anglicisms_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+      initStats();
+      updateFavCount();
+      setStatusFilter('all');
+      renderDoublets();
+      switchTab('home');
+    });
+  </script>
+</body>
+</html>
